@@ -7,7 +7,7 @@
 ## cloud-murakumo-market-intel からの自動連携（2026-07-15 実装済み）
 
 `cloud-murakumo-market-intel` の ingestion pipeline（`market-intel.ingest`、
-`clojure -M:feed:ingest`）は、実行時に環境変数 `GOV_SEC_EDGAR_ARCHIVE_DIR` が
+`kbb -M:feed:ingest`）は、実行時に環境変数 `GOV_SEC_EDGAR_ARCHIVE_DIR` が
 このリポジトリのローカル checkout を指していれば、SEC EDGAR companyfacts を
 取得するたびに（同じ HTTP レスポンスをそのまま再利用し、追加リクエストなしで）
 この repo の `raw/companyfacts/CIK<cik>.json` へ生 JSON を書き込み、
