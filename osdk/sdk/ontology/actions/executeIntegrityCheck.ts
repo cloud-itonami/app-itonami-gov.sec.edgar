@@ -11,8 +11,26 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace executeIntegrityCheck {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    checkId: {
-      displayName: 'CheckId';
+    allPassed: {
+      displayName: 'AllPassed';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    checkedAt: {
+      displayName: 'CheckedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    checkIdentifier: {
+      displayName: 'CheckIdentifier';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -28,6 +46,24 @@ export namespace executeIntegrityCheck {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    entriesFailed: {
+      displayName: 'EntriesFailed';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    entriesPassed: {
+      displayName: 'EntriesPassed';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     entriesVerified: {
       displayName: 'EntriesVerified';
@@ -47,26 +83,14 @@ export namespace executeIntegrityCheck {
       nullable: false;
       type: 'string';
     };
-    mismatchesFound: {
-      displayName: 'MismatchesFound';
-      multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    passed: {
-      displayName: 'Passed';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    performedAt: {
-      displayName: 'PerformedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    runId: {
-      displayName: 'RunId';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
       type: 'string';
@@ -86,14 +110,26 @@ export namespace executeIntegrityCheck {
   };
 
   /**
-   * Run a SHA-256 verification pass across all catalog entries and record the results.
+   * Initiates a SHA-256 verification pass across all source catalog entries against their corresponding files on disk.
    */
   export interface Params {
-    readonly checkId: ActionParam.PrimitiveType<'string'>;
+    readonly allPassed?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly checkedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly checkIdentifier: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
+    readonly entriesFailed?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly entriesPassed?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly entriesVerified: ActionParam.PrimitiveType<'integer'>;
 
@@ -101,13 +137,9 @@ export namespace executeIntegrityCheck {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly mismatchesFound: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly passed?: ActionParam.PrimitiveType<'boolean'> | null;
-
-    readonly performedAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly runId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace executeIntegrityCheck {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Run a SHA-256 verification pass across all catalog entries and record the results.
+     * Initiates a SHA-256 verification pass across all source catalog entries against their corresponding files on disk.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: executeIntegrityCheck.Params,
@@ -132,29 +164,33 @@ export namespace executeIntegrityCheck {
 }
 
 /**
- * Run a SHA-256 verification pass across all catalog entries and record the results.
+ * Initiates a SHA-256 verification pass across all source catalog entries against their corresponding files on disk.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} checkId
+ * @param {ActionParam.PrimitiveType<"boolean">} [allPassed]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} checkedAt
+ * @param {ActionParam.PrimitiveType<"string">} checkIdentifier
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"integer">} [entriesFailed]
+ * @param {ActionParam.PrimitiveType<"integer">} [entriesPassed]
  * @param {ActionParam.PrimitiveType<"integer">} entriesVerified
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} mismatchesFound
- * @param {ActionParam.PrimitiveType<"boolean">} [passed]
- * @param {ActionParam.PrimitiveType<"timestamp">} performedAt
- * @param {ActionParam.PrimitiveType<"string">} [runId]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface executeIntegrityCheck extends ActionDefinition<executeIntegrityCheck.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'executeIntegrityCheck';
-    description: 'Run a SHA-256 verification pass across all catalog entries and record the results.';
+    description: 'Initiates a SHA-256 verification pass across all source catalog entries against their corresponding files on disk.';
     displayName: 'Execute Integrity Check';
     modifiedEntities: {
       IntegrityCheck: {

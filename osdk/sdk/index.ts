@@ -11,9 +11,12 @@ export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
+  CaptureSnapshot,
   CompanyFiling,
+  RepositoryAnchor,
   IngestionRun,
   IntegrityCheck,
+  SekaiShushuDomain,
   RawFactSnapshot,
   SourceCatalogEntry,
 } from './ontology/objects.js';

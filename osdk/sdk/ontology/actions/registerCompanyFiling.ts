@@ -11,14 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerCompanyFiling {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    cik: {
-      displayName: 'Cik';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    companyName: {
-      displayName: 'CompanyName';
+    cikIdentifier: {
+      displayName: 'CikIdentifier';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -35,17 +35,35 @@ export namespace registerCompanyFiling {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    entityName: {
+      displayName: 'EntityName';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    filingCount: {
-      displayName: 'FilingCount';
+    filingDate: {
+      displayName: 'FilingDate';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'timestamp';
+    };
+    filingType: {
+      displayName: 'FilingType';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -53,17 +71,23 @@ export namespace registerCompanyFiling {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    isLatestFiling: {
+      displayName: 'IsLatestFiling';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    lastFilingDate: {
-      displayName: 'LastFilingDate';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,26 +104,34 @@ export namespace registerCompanyFiling {
   };
 
   /**
-   * Register a new SEC-identified company (CIK) into the archive ontology with initial metadata.
+   * Registers a new SEC filing event for a company, linking it to the corresponding raw fact snapshot and source catalog entry.
    */
   export interface Params {
-    readonly cik: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly companyName: ActionParam.PrimitiveType<'string'>;
+    readonly cikIdentifier: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
+    readonly entityName?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly filingCount: ActionParam.PrimitiveType<'integer'>;
+    readonly filingDate: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly filingType: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isLatestFiling?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastFilingDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace registerCompanyFiling {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Register a new SEC-identified company (CIK) into the archive ontology with initial metadata.
+     * Registers a new SEC filing event for a company, linking it to the corresponding raw fact snapshot and source catalog entry.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerCompanyFiling.Params,
@@ -124,28 +156,32 @@ export namespace registerCompanyFiling {
 }
 
 /**
- * Register a new SEC-identified company (CIK) into the archive ontology with initial metadata.
+ * Registers a new SEC filing event for a company, linking it to the corresponding raw fact snapshot and source catalog entry.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} cik
- * @param {ActionParam.PrimitiveType<"string">} companyName
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} cikIdentifier
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"string">} [entityName]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"integer">} filingCount
+ * @param {ActionParam.PrimitiveType<"timestamp">} filingDate
+ * @param {ActionParam.PrimitiveType<"string">} filingType
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"timestamp">} lastFilingDate
+ * @param {ActionParam.PrimitiveType<"boolean">} [isLatestFiling]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerCompanyFiling extends ActionDefinition<registerCompanyFiling.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerCompanyFiling';
-    description: 'Register a new SEC-identified company (CIK) into the archive ontology with initial metadata.';
+    description: 'Registers a new SEC filing event for a company, linking it to the corresponding raw fact snapshot and source catalog entry.';
     displayName: 'Register Company Filing';
     modifiedEntities: {
       CompanyFiling: {

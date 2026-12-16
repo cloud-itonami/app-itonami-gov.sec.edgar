@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { IngestionRun } from './IngestionRun.js';
+import type { SourceCatalogEntry } from './SourceCatalogEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +17,52 @@ import type {
 
 export namespace IntegrityCheck {
   export type PropertyKeys =
-    | 'checkId'
+    | 'allPassed'
+    | 'canonicalTargetId'
+    | 'checkedAt'
+    | 'checkIdentifier'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
+    | 'entriesFailed'
+    | 'entriesPassed'
     | 'entriesVerified'
     | 'executionMode'
     | 'governanceStatus'
-    | 'mismatchesFound'
-    | 'passed'
-    | 'performedAt'
-    | 'runId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly run: $SingleLinkAccessor<IngestionRun>;
+    readonly catalogEntry: $SingleLinkAccessor<SourceCatalogEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CheckId'
+     *   display name: 'AllPassed'
      */
-    readonly checkId: $PropType['string'];
+    readonly allPassed: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CheckedAt'
+     */
+    readonly checkedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CheckIdentifier'
+     */
+    readonly checkIdentifier: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -53,6 +75,24 @@ export namespace IntegrityCheck {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntriesFailed'
+     */
+    readonly entriesFailed: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntriesPassed'
+     */
+    readonly entriesPassed: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +114,15 @@ export namespace IntegrityCheck {
     /**
      *   property status: active
      *
-     *   display name: 'MismatchesFound'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly mismatchesFound: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Passed'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly passed: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'PerformedAt'
-     */
-    readonly performedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'RunId'
-     */
-    readonly runId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,17 +156,17 @@ export interface IntegrityCheck extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'IntegrityCheck';
-  primaryKeyApiName: 'checkId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: IntegrityCheck.ObjectSet;
     props: IntegrityCheck.Props;
     linksType: IntegrityCheck.Links;
     strictProps: IntegrityCheck.StrictProps;
-    requiredProps: 'checkId';
+    requiredProps: 'entityId';
     apiName: 'IntegrityCheck';
-    description: 'A verification record confirming that stored SHA-256 hashes in the source catalog match the actual file contents on disk.';
-    displayName: 'Integrity Verification';
+    description: 'A verification pass confirming SHA-256 digests in the source catalog match actual file contents on disk.';
+    displayName: 'Integrity Check';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,24 +174,42 @@ export interface IntegrityCheck extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      run: $ObjectMetadata.Link<IngestionRun, false>;
+      catalogEntry: $ObjectMetadata.Link<SourceCatalogEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'checkId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CheckId'
+       *   display name: 'AllPassed'
        */
-      checkId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      allPassed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CheckedAt'
+       */
+      checkedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CheckIdentifier'
+       */
+      checkIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -176,6 +222,24 @@ export interface IntegrityCheck extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntriesFailed'
+       */
+      entriesFailed: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntriesPassed'
+       */
+      entriesPassed: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +261,15 @@ export interface IntegrityCheck extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MismatchesFound'
+       *   display name: 'OntologyVerificationState'
        */
-      mismatchesFound: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Passed'
+       *   display name: 'RepositoryAnchorId'
        */
-      passed: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'PerformedAt'
-       */
-      performedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'RunId'
-       */
-      runId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +285,7 @@ export interface IntegrityCheck extends $ObjectTypeDefinition {
     };
     rid: 'ri.IntegrityCheck';
     status: 'ACTIVE';
-    titleProperty: 'checkId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +295,7 @@ export const IntegrityCheck = {
   type: 'object',
   apiName: 'IntegrityCheck',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'checkId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.IntegrityCheck',

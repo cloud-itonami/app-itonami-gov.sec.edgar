@@ -1,9 +1,11 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CompanyFiling } from './CompanyFiling.js';
 import type { SourceCatalogEntry } from './SourceCatalogEntry.js';
 import type { IngestionRun } from './IngestionRun.js';
+import type { CompanyFiling } from './CompanyFiling.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,39 +21,50 @@ import type {
 
 export namespace RawFactSnapshot {
   export type PropertyKeys =
-    | 'byteSize'
-    | 'cik'
+    | 'byteLength'
+    | 'canonicalTargetId'
+    | 'cikIdentifier'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
+    | 'entityName'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isVerified'
-    | 'retrievedAt'
-    | 'runId'
-    | 'sha256Hash'
-    | 'snapshotId'
+    | 'isByteIdentical'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sha256Digest'
+    | 'snapshotTimestamp'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly catalogEntry: SourceCatalogEntry.ObjectSet;
-    readonly filing: $SingleLinkAccessor<CompanyFiling>;
-    readonly run: $SingleLinkAccessor<IngestionRun>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly catalogEntry: $SingleLinkAccessor<SourceCatalogEntry>;
+    readonly companyFilings: CompanyFiling.ObjectSet;
+    readonly ingestionRuns: IngestionRun.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ByteSize'
+     *   display name: 'ByteLength'
      */
-    readonly byteSize: $PropType['integer'] | undefined;
+    readonly byteLength: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Cik'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly cik: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CikIdentifier'
+     */
+    readonly cikIdentifier: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,6 +80,18 @@ export namespace RawFactSnapshot {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityName'
+     */
+    readonly entityName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -79,33 +104,33 @@ export namespace RawFactSnapshot {
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'IsByteIdentical'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly isByteIdentical: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RetrievedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly retrievedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RunId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly runId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Sha256Hash'
+     *   display name: 'Sha256Digest'
      */
-    readonly sha256Hash: $PropType['string'] | undefined;
+    readonly sha256Digest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SnapshotId'
+     *   display name: 'SnapshotTimestamp'
      */
-    readonly snapshotId: $PropType['string'];
+    readonly snapshotTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -139,17 +164,17 @@ export interface RawFactSnapshot extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'RawFactSnapshot';
-  primaryKeyApiName: 'snapshotId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: RawFactSnapshot.ObjectSet;
     props: RawFactSnapshot.Props;
     linksType: RawFactSnapshot.Links;
     strictProps: RawFactSnapshot.StrictProps;
-    requiredProps: 'snapshotId';
+    requiredProps: 'entityId';
     apiName: 'RawFactSnapshot';
-    description: 'An immutable JSON snapshot of SEC EDGAR companyfacts API response for a single CIK, stored verbatim without transformation.';
-    displayName: 'Raw Company Facts Snapshot';
+    description: 'An immutable byte-for-byte preservation of a SEC EDGAR companyfacts API response for a single CIK.';
+    displayName: 'Raw Fact Snapshot';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -157,32 +182,40 @@ export interface RawFactSnapshot extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      catalogEntry: $ObjectMetadata.Link<SourceCatalogEntry, true>;
-      filing: $ObjectMetadata.Link<CompanyFiling, false>;
-      run: $ObjectMetadata.Link<IngestionRun, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      catalogEntry: $ObjectMetadata.Link<SourceCatalogEntry, false>;
+      companyFilings: $ObjectMetadata.Link<CompanyFiling, true>;
+      ingestionRuns: $ObjectMetadata.Link<IngestionRun, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'snapshotId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ByteSize'
+       *   display name: 'ByteLength'
        */
-      byteSize: $PropertyDef<'integer', 'nullable', 'single'>;
+      byteLength: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Cik'
+       *   display name: 'CanonicalTargetId'
        */
-      cik: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CikIdentifier'
+       */
+      cikIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -198,6 +231,18 @@ export interface RawFactSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityName'
+       */
+      entityName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -210,33 +255,33 @@ export interface RawFactSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'IsByteIdentical'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isByteIdentical: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RetrievedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      retrievedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RunId'
+       *   display name: 'RepositoryAnchorId'
        */
-      runId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Sha256Hash'
+       *   display name: 'Sha256Digest'
        */
-      sha256Hash: $PropertyDef<'string', 'nullable', 'single'>;
+      sha256Digest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SnapshotId'
+       *   display name: 'SnapshotTimestamp'
        */
-      snapshotId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      snapshotTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -252,7 +297,7 @@ export interface RawFactSnapshot extends $ObjectTypeDefinition {
     };
     rid: 'ri.RawFactSnapshot';
     status: 'ACTIVE';
-    titleProperty: 'snapshotId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -262,7 +307,7 @@ export const RawFactSnapshot = {
   type: 'object',
   apiName: 'RawFactSnapshot',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'snapshotId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.RawFactSnapshot',

@@ -11,14 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace captureRawSnapshot {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    byteSize: {
-      displayName: 'ByteSize';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
     };
-    cik: {
-      displayName: 'Cik';
+    capturedAt: {
+      displayName: 'CapturedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    cikIdentifier: {
+      displayName: 'CikIdentifier';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -35,6 +41,12 @@ export namespace captureRawSnapshot {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -47,34 +59,34 @@ export namespace captureRawSnapshot {
       nullable: false;
       type: 'string';
     };
-    isVerified: {
-      displayName: 'IsVerified';
+    isReusedResponse: {
+      displayName: 'IsReusedResponse';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    retrievedAt: {
-      displayName: 'RetrievedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    runId: {
-      displayName: 'RunId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    sha256Hash: {
-      displayName: 'Sha256Hash';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    responseStatus: {
+      displayName: 'ResponseStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    snapshotId: {
-      displayName: 'SnapshotId';
+    sha256Digest: {
+      displayName: 'Sha256Digest';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -92,30 +104,34 @@ export namespace captureRawSnapshot {
   };
 
   /**
-   * Record a new raw companyfacts JSON snapshot with its SHA-256 hash and retrieval metadata.
+   * Records the capture of a raw JSON response from the SEC EDGAR companyfacts API for a specific CIK.
    */
   export interface Params {
-    readonly byteSize?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly cik: ActionParam.PrimitiveType<'string'>;
+    readonly capturedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly cikIdentifier: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isReusedResponse?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly retrievedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly runId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sha256Hash: ActionParam.PrimitiveType<'string'>;
+    readonly responseStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly snapshotId: ActionParam.PrimitiveType<'string'>;
+    readonly sha256Digest?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace captureRawSnapshot {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record a new raw companyfacts JSON snapshot with its SHA-256 hash and retrieval metadata.
+     * Records the capture of a raw JSON response from the SEC EDGAR companyfacts API for a specific CIK.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: captureRawSnapshot.Params,
@@ -140,33 +156,35 @@ export namespace captureRawSnapshot {
 }
 
 /**
- * Record a new raw companyfacts JSON snapshot with its SHA-256 hash and retrieval metadata.
+ * Records the capture of a raw JSON response from the SEC EDGAR companyfacts API for a specific CIK.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [byteSize]
- * @param {ActionParam.PrimitiveType<"string">} cik
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} capturedAt
+ * @param {ActionParam.PrimitiveType<"string">} cikIdentifier
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
- * @param {ActionParam.PrimitiveType<"timestamp">} retrievedAt
- * @param {ActionParam.PrimitiveType<"string">} [runId]
- * @param {ActionParam.PrimitiveType<"string">} sha256Hash
- * @param {ActionParam.PrimitiveType<"string">} snapshotId
+ * @param {ActionParam.PrimitiveType<"boolean">} [isReusedResponse]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} responseStatus
+ * @param {ActionParam.PrimitiveType<"string">} [sha256Digest]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface captureRawSnapshot extends ActionDefinition<captureRawSnapshot.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'captureRawSnapshot';
-    description: 'Record a new raw companyfacts JSON snapshot with its SHA-256 hash and retrieval metadata.';
+    description: 'Records the capture of a raw JSON response from the SEC EDGAR companyfacts API for a specific CIK.';
     displayName: 'Capture Raw Snapshot';
     modifiedEntities: {
-      RawFactSnapshot: {
+      CaptureSnapshot: {
         created: true;
         modified: false;
       };

@@ -6,103 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-gov.sec.edgar")
   (:iri-base "https://itonami.cloud/ns/gov-sec-edgar-archive#")
-
-  (class :gov-sec-edgar-archive/CompanyFiling
-    (:extends [:kotoba/Resource])
-    (:implements [:gov-sec-edgar-archive/DomainGovernedArtifact])
-    (:primary-key :gov-sec-edgar-archive/cik)
-    (:required [:gov-sec-edgar-archive/cik :gov-sec-edgar-archive/companyName :gov-sec-edgar-archive/filingCount :gov-sec-edgar-archive/lastFilingDate :gov-sec-edgar-archive/isActive])
-    (:invariant "cik must match pattern 'CIK'd{10}' and be unique across all CompanyFiling instances")
-    (:meaning "governed-entity"))
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :gov-sec-edgar-archive/RawFactSnapshot
     (:extends [:kotoba/Resource])
-    (:implements [:gov-sec-edgar-archive/DomainGovernedArtifact])
-    (:primary-key :gov-sec-edgar-archive/snapshotId)
-    (:required [:gov-sec-edgar-archive/snapshotId :gov-sec-edgar-archive/cik :gov-sec-edgar-archive/retrievedAt :gov-sec-edgar-archive/sha256Hash :gov-sec-edgar-archive/byteSize :gov-sec-edgar-archive/isVerified :gov-sec-edgar-archive/runId])
-    (:invariant "sha256Hash is computed once at capture time and never modified; byteSize must be positive integer")
-    (:meaning "governed-artifact"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :gov-sec-edgar-archive/entityId)
+    (:required [:gov-sec-edgar-archive/entityId :gov-sec-edgar-archive/cikIdentifier :gov-sec-edgar-archive/entityName :gov-sec-edgar-archive/snapshotTimestamp :gov-sec-edgar-archive/sha256Digest :gov-sec-edgar-archive/byteLength :gov-sec-edgar-archive/isByteIdentical])
+    (:invariant "A RawFactSnapshot, once created, must never be modified; any new API response for the same CIK produces a new snapshot record rather than mu")
+    (:meaning "Invariant enforcer"))
 
   (class :gov-sec-edgar-archive/SourceCatalogEntry
     (:extends [:kotoba/Resource])
-    (:implements [:gov-sec-edgar-archive/DomainGovernedArtifact])
-    (:primary-key :gov-sec-edgar-archive/entryId)
-    (:required [:gov-sec-edgar-archive/entryId :gov-sec-edgar-archive/cik :gov-sec-edgar-archive/companyName :gov-sec-edgar-archive/retrievedAt :gov-sec-edgar-archive/sha256Hash :gov-sec-edgar-archive/catalogVersion :gov-sec-edgar-archive/snapshotId])
-    (:invariant "sha256Hash in SourceCatalogEntry must equal sha256Hash of the linked RawFactSnapshot")
-    (:meaning "governed-record"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :gov-sec-edgar-archive/entityId)
+    (:required [:gov-sec-edgar-archive/entityId :gov-sec-edgar-archive/cikIdentifier :gov-sec-edgar-archive/entityName :gov-sec-edgar-archive/retrievalDate :gov-sec-edgar-archive/sha256Digest :gov-sec-edgar-archive/catalogVersion])
+    (:invariant "The sha256Digest property on a SourceCatalogEntry must always match the SHA-256 computed from the corresponding RawFactSnapshot file on disk")
+    (:meaning "Integrity validator"))
 
   (class :gov-sec-edgar-archive/IngestionRun
     (:extends [:kotoba/Resource])
-    (:implements [:gov-sec-edgar-archive/DomainGovernedArtifact])
-    (:primary-key :gov-sec-edgar-archive/runId)
-    (:required [:gov-sec-edgar-archive/runId :gov-sec-edgar-archive/startedAt :gov-sec-edgar-archive/completedAt :gov-sec-edgar-archive/cikCount :gov-sec-edgar-archive/allByteIdentical :gov-sec-edgar-archive/archiveDir])
-    (:invariant "completedAt must be after startedAt; cikCount must be non-negative")
-    (:meaning "governed-process"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :gov-sec-edgar-archive/entityId)
+    (:required [:gov-sec-edgar-archive/entityId :gov-sec-edgar-archive/runIdentifier :gov-sec-edgar-archive/startedAt :gov-sec-edgar-archive/completedAt :gov-sec-edgar-archive/cikCountProcessed :gov-sec-edgar-archive/allByteIdentical])
+    (:invariant "Any IngestionRun with egressPermitted set to false must not trigger outbound HTTP requests to data.sec.gov; only local file reuse is permitt")
+    (:meaning "Access governance"))
 
   (class :gov-sec-edgar-archive/IntegrityCheck
     (:extends [:kotoba/Resource])
-    (:implements [:gov-sec-edgar-archive/DomainGovernedArtifact])
-    (:primary-key :gov-sec-edgar-archive/checkId)
-    (:required [:gov-sec-edgar-archive/checkId :gov-sec-edgar-archive/performedAt :gov-sec-edgar-archive/entriesVerified :gov-sec-edgar-archive/mismatchesFound :gov-sec-edgar-archive/passed :gov-sec-edgar-archive/runId])
-    (:invariant "passed is true if and only if mismatchesFound equals zero")
-    (:meaning "governed-check"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :gov-sec-edgar-archive/entityId)
+    (:required [:gov-sec-edgar-archive/entityId :gov-sec-edgar-archive/checkIdentifier :gov-sec-edgar-archive/checkedAt :gov-sec-edgar-archive/entriesVerified :gov-sec-edgar-archive/entriesPassed :gov-sec-edgar-archive/entriesFailed :gov-sec-edgar-archive/allPassed])
+    (:invariant "When allByteIdentical is true on an IngestionRun, every RawFactSnapshot produced by that run must have a sha256Digest identical to its prior")
+    (:meaning "Data fidelity guard"))
 
-  (relation :gov-sec-edgar-archive/cikHasSnapshot
-    (:from :gov-sec-edgar-archive/CompanyFiling)
+  (class :gov-sec-edgar-archive/CompanyFiling
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :gov-sec-edgar-archive/entityId)
+    (:required [:gov-sec-edgar-archive/entityId :gov-sec-edgar-archive/cikIdentifier :gov-sec-edgar-archive/filingType :gov-sec-edgar-archive/filingDate :gov-sec-edgar-archive/entityName :gov-sec-edgar-archive/isLatestFiling])
+    (:invariant "An upsert-catalog-entry action must only modify the single CIK entry specified; no other entries in raw/source-catalog.edn may be altered du")
+    (:meaning "Write consistency"))
+
+  (class :gov-sec-edgar-archive/CaptureSnapshot
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :gov-sec-edgar-archive/entityId)
+    (:required [:gov-sec-edgar-archive/entityId :gov-sec-edgar-archive/cikIdentifier :gov-sec-edgar-archive/capturedAt :gov-sec-edgar-archive/responseStatus :gov-sec-edgar-archive/sha256Digest :gov-sec-edgar-archive/isReusedResponse])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An action record tracking the capture of a raw JSON snapshot from the SEC EDGAR API during an ingestion run."))
+
+  (relation :gov-sec-edgar-archive/hasRawSnapshot
+    (:from :gov-sec-edgar-archive/SourceCatalogEntry)
     (:to :gov-sec-edgar-archive/RawFactSnapshot)
-    (:foreign-key :gov-sec-edgar-archive/cik))
+    (:foreign-key :gov-sec-edgar-archive/entityId))
 
-  (relation :gov-sec-edgar-archive/cikHasCatalogEntry
-    (:from :gov-sec-edgar-archive/CompanyFiling)
-    (:to :gov-sec-edgar-archive/SourceCatalogEntry)
-    (:foreign-key :gov-sec-edgar-archive/cik))
-
-  (relation :gov-sec-edgar-archive/snapshotLinkedToCatalogEntry
+  (relation :gov-sec-edgar-archive/producedByRun
     (:from :gov-sec-edgar-archive/RawFactSnapshot)
-    (:to :gov-sec-edgar-archive/SourceCatalogEntry)
-    (:foreign-key :gov-sec-edgar-archive/snapshotId))
+    (:to :gov-sec-edgar-archive/IngestionRun)
+    (:foreign-key :gov-sec-edgar-archive/entityId))
 
-  (relation :gov-sec-edgar-archive/runProducedSnapshots
-    (:from :gov-sec-edgar-archive/IngestionRun)
-    (:to :gov-sec-edgar-archive/RawFactSnapshot)
-    (:foreign-key :gov-sec-edgar-archive/runId))
-
-  (relation :gov-sec-edgar-archive/runTriggeredIntegrityCheck
-    (:from :gov-sec-edgar-archive/IngestionRun)
+  (relation :gov-sec-edgar-archive/verifiedByCheck
+    (:from :gov-sec-edgar-archive/SourceCatalogEntry)
     (:to :gov-sec-edgar-archive/IntegrityCheck)
-    (:foreign-key :gov-sec-edgar-archive/runId))
+    (:foreign-key :gov-sec-edgar-archive/entityId))
+
+  (relation :gov-sec-edgar-archive/relatesToFiling
+    (:from :gov-sec-edgar-archive/RawFactSnapshot)
+    (:to :gov-sec-edgar-archive/CompanyFiling)
+    (:foreign-key :gov-sec-edgar-archive/entityId))
+
+  (relation :gov-sec-edgar-archive/triggeredCapture
+    (:from :gov-sec-edgar-archive/IngestionRun)
+    (:to :gov-sec-edgar-archive/CaptureSnapshot)
+    (:foreign-key :gov-sec-edgar-archive/entityId))
+
+  (cross-relation :gov-sec-edgar-archive/govSecEdgarArchiveToRepositoryAnchor
+    (:from :gov-sec-edgar-archive/RawFactSnapshot)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :gov-sec-edgar-archive/repositoryAnchorId))
+
+  (cross-relation :gov-sec-edgar-archive/govSecEdgarArchiveToCanonicalParent
+    (:from :gov-sec-edgar-archive/RawFactSnapshot)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :gov-sec-edgar-archive/canonicalTargetId))
 
   (action :gov-sec-edgar-archive/register-company-filing
     (:target :gov-sec-edgar-archive/CompanyFiling)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Register a new SEC-identified company (CIK) into the archive ontology with initial metadata."))
-
-  (action :gov-sec-edgar-archive/capture-raw-snapshot
-    (:target :gov-sec-edgar-archive/RawFactSnapshot)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Record a new raw companyfacts JSON snapshot with its SHA-256 hash and retrieval metadata."))
-
-  (action :gov-sec-edgar-archive/upsert-catalog-entry
-    (:target :gov-sec-edgar-archive/SourceCatalogEntry)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Create or update a source-catalog.edn entry, recomputing SHA-256 from the actual file on disk."))
+    (:meaning "Registers a new SEC filing event for a company, linking it to the corresponding raw fact snapshot and source catalog entry."))
 
   (action :gov-sec-edgar-archive/record-ingestion-run
     (:target :gov-sec-edgar-archive/IngestionRun)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Log a completed ingestion pipeline execution with timing, CIK count, and byte-identity status."))
+    (:meaning "Creates or updates an ingestion run record capturing pipeline execution metadata including CIK count and byte-identity status."))
 
   (action :gov-sec-edgar-archive/execute-integrity-check
     (:target :gov-sec-edgar-archive/IntegrityCheck)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Run a SHA-256 verification pass across all catalog entries and record the results."))
+    (:meaning "Initiates a SHA-256 verification pass across all source catalog entries against their corresponding files on disk."))
+
+  (action :gov-sec-edgar-archive/capture-raw-snapshot
+    (:target :gov-sec-edgar-archive/CaptureSnapshot)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records the capture of a raw JSON response from the SEC EDGAR companyfacts API for a specific CIK."))
+
+  (action :gov-sec-edgar-archive/upsert-catalog-entry
+    (:target :gov-sec-edgar-archive/SourceCatalogEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates or updates a source catalog entry with the current SHA-256 digest computed from the actual file on disk."))
 
 )

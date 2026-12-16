@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { CompanyFiling } from './CompanyFiling.js';
 import type { RawFactSnapshot } from './RawFactSnapshot.js';
+import type { IntegrityCheck } from './IntegrityCheck.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,26 +18,34 @@ import type {
 
 export namespace SourceCatalogEntry {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'catalogVersion'
-    | 'cik'
-    | 'companyName'
+    | 'cikIdentifier'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entryId'
+    | 'entityId'
+    | 'entityName'
     | 'executionMode'
     | 'governanceStatus'
-    | 'retrievedAt'
-    | 'sha256Hash'
-    | 'snapshotId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'retrievalDate'
+    | 'sha256Digest'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly filing: $SingleLinkAccessor<CompanyFiling>;
-    readonly snapshots: $SingleLinkAccessor<RawFactSnapshot>;
+    readonly integrityChecks: IntegrityCheck.ObjectSet;
+    readonly rawSnapshots: RawFactSnapshot.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -47,15 +55,9 @@ export namespace SourceCatalogEntry {
     /**
      *   property status: active
      *
-     *   display name: 'Cik'
+     *   display name: 'CikIdentifier'
      */
-    readonly cik: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'CompanyName'
-     */
-    readonly companyName: $PropType['string'] | undefined;
+    readonly cikIdentifier: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -71,9 +73,15 @@ export namespace SourceCatalogEntry {
     /**
      *   property status: active
      *
-     *   display name: 'EntryId'
+     *   display name: 'EntityId'
      */
-    readonly entryId: $PropType['string'];
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityName'
+     */
+    readonly entityName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -89,21 +97,27 @@ export namespace SourceCatalogEntry {
     /**
      *   property status: active
      *
-     *   display name: 'RetrievedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly retrievedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Sha256Hash'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sha256Hash: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SnapshotId'
+     *   display name: 'RetrievalDate'
      */
-    readonly snapshotId: $PropType['string'] | undefined;
+    readonly retrievalDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Sha256Digest'
+     */
+    readonly sha256Digest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,16 +151,16 @@ export interface SourceCatalogEntry extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'SourceCatalogEntry';
-  primaryKeyApiName: 'entryId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: SourceCatalogEntry.ObjectSet;
     props: SourceCatalogEntry.Props;
     linksType: SourceCatalogEntry.Links;
     strictProps: SourceCatalogEntry.StrictProps;
-    requiredProps: 'entryId';
+    requiredProps: 'entityId';
     apiName: 'SourceCatalogEntry';
-    description: 'A single entry in the source-catalog.edn file recording CIK, company name, retrieval date, and SHA-256 for a raw fact snapshot.';
+    description: 'A catalog record in raw/source-catalog.edn tracking CIK, entity name, retrieval date, and SHA-256 for each archived companyfacts file.';
     displayName: 'Source Catalog Entry';
     icon: {
       type: 'blueprint';
@@ -155,19 +169,25 @@ export interface SourceCatalogEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      filing: $ObjectMetadata.Link<CompanyFiling, false>;
-      snapshots: $ObjectMetadata.Link<RawFactSnapshot, false>;
+      integrityChecks: $ObjectMetadata.Link<IntegrityCheck, true>;
+      rawSnapshots: $ObjectMetadata.Link<RawFactSnapshot, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entryId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -177,15 +197,9 @@ export interface SourceCatalogEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Cik'
+       *   display name: 'CikIdentifier'
        */
-      cik: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'CompanyName'
-       */
-      companyName: $PropertyDef<'string', 'nullable', 'single'>;
+      cikIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -201,9 +215,15 @@ export interface SourceCatalogEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntryId'
+       *   display name: 'EntityId'
        */
-      entryId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityName'
+       */
+      entityName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,21 +239,27 @@ export interface SourceCatalogEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RetrievedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      retrievedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Sha256Hash'
+       *   display name: 'RepositoryAnchorId'
        */
-      sha256Hash: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SnapshotId'
+       *   display name: 'RetrievalDate'
        */
-      snapshotId: $PropertyDef<'string', 'nullable', 'single'>;
+      retrievalDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Sha256Digest'
+       */
+      sha256Digest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,7 +275,7 @@ export interface SourceCatalogEntry extends $ObjectTypeDefinition {
     };
     rid: 'ri.SourceCatalogEntry';
     status: 'ACTIVE';
-    titleProperty: 'entryId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +285,7 @@ export const SourceCatalogEntry = {
   type: 'object',
   apiName: 'SourceCatalogEntry',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entryId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.SourceCatalogEntry',

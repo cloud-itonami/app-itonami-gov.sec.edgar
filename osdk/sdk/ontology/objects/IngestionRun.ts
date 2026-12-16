@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { RawFactSnapshot } from './RawFactSnapshot.js';
-import type { IntegrityCheck } from './IntegrityCheck.js';
+import type { CaptureSnapshot } from './CaptureSnapshot.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,21 +19,24 @@ import type {
 export namespace IngestionRun {
   export type PropertyKeys =
     | 'allByteIdentical'
-    | 'archiveDir'
-    | 'cikCount'
+    | 'canonicalTargetId'
+    | 'cikCountProcessed'
     | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'runId'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'runIdentifier'
     | 'startedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly integrityChecks: IntegrityCheck.ObjectSet;
-    readonly snapshots: RawFactSnapshot.ObjectSet;
+    readonly captureSnapshots: CaptureSnapshot.ObjectSet;
+    readonly rawSnapshot: $SingleLinkAccessor<RawFactSnapshot>;
   }
 
   export interface Props {
@@ -46,15 +49,15 @@ export namespace IngestionRun {
     /**
      *   property status: active
      *
-     *   display name: 'ArchiveDir'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly archiveDir: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CikCount'
+     *   display name: 'CikCountProcessed'
      */
-    readonly cikCount: $PropType['integer'] | undefined;
+    readonly cikCountProcessed: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -76,6 +79,12 @@ export namespace IngestionRun {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -88,9 +97,21 @@ export namespace IngestionRun {
     /**
      *   property status: active
      *
-     *   display name: 'RunId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly runId: $PropType['string'];
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RunIdentifier'
+     */
+    readonly runIdentifier: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,17 +151,17 @@ export interface IngestionRun extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'IngestionRun';
-  primaryKeyApiName: 'runId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: IngestionRun.ObjectSet;
     props: IngestionRun.Props;
     linksType: IngestionRun.Links;
     strictProps: IngestionRun.StrictProps;
-    requiredProps: 'runId';
+    requiredProps: 'entityId';
     apiName: 'IngestionRun';
-    description: 'A single execution of the market-intel ingestion pipeline that writes raw companyfacts snapshots to this archive repository.';
-    displayName: 'Ingestion Pipeline Run';
+    description: 'A record of a single execution of the market-intel ingestion pipeline against the SEC EDGAR API.';
+    displayName: 'Ingestion Run';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,17 +169,17 @@ export interface IngestionRun extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      integrityChecks: $ObjectMetadata.Link<IntegrityCheck, true>;
-      snapshots: $ObjectMetadata.Link<RawFactSnapshot, true>;
+      captureSnapshots: $ObjectMetadata.Link<CaptureSnapshot, true>;
+      rawSnapshot: $ObjectMetadata.Link<RawFactSnapshot, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'runId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
@@ -170,15 +191,15 @@ export interface IngestionRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ArchiveDir'
+       *   display name: 'CanonicalTargetId'
        */
-      archiveDir: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CikCount'
+       *   display name: 'CikCountProcessed'
        */
-      cikCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      cikCountProcessed: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,6 +221,12 @@ export interface IngestionRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -212,9 +239,21 @@ export interface IngestionRun extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RunId'
+       *   display name: 'OntologyVerificationState'
        */
-      runId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RunIdentifier'
+       */
+      runIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -236,7 +275,7 @@ export interface IngestionRun extends $ObjectTypeDefinition {
     };
     rid: 'ri.IngestionRun';
     status: 'ACTIVE';
-    titleProperty: 'runId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -246,7 +285,7 @@ export const IngestionRun = {
   type: 'object',
   apiName: 'IngestionRun',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'runId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.IngestionRun',
