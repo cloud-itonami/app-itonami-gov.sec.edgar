@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,98 +34,119 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-gov.sec.edgar under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
-export const objCompanyFiling = defineObject({
-  apiName: "CompanyFiling",
-  displayName: "SEC Filing Entity",
-  pluralDisplayName: "SEC Filing Entitys",
-  description: "A US-registered company identified by its SEC Central Index Key (CIK), representing the subject of EDGAR filings.",
-  primaryKeyPropertyApiName: "cik",
-  titlePropertyApiName: "cik",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    cik: str(),
-    companyName: str(),
-    filingCount: int(),
-    lastFilingDate: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
 export const objRawFactSnapshot = defineObject({
   apiName: "RawFactSnapshot",
-  displayName: "Raw Company Facts Snapshot",
-  pluralDisplayName: "Raw Company Facts Snapshots",
-  description: "An immutable JSON snapshot of SEC EDGAR companyfacts API response for a single CIK, stored verbatim without transformation.",
-  primaryKeyPropertyApiName: "snapshotId",
-  titlePropertyApiName: "snapshotId",
+  displayName: "Raw Fact Snapshot",
+  pluralDisplayName: "Raw Fact Snapshots",
+  description: "An immutable byte-for-byte preservation of a SEC EDGAR companyfacts API response for a single CIK.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    snapshotId: str(),
-    cik: str(),
-    retrievedAt: ts(),
-    sha256Hash: str(),
-    byteSize: int(),
-    isVerified: bool(),
-    runId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entityId: str(),
+    cikIdentifier: str(),
+    entityName: str(),
+    snapshotTimestamp: ts(),
+    sha256Digest: str(),
+    byteLength: int(),
+    isByteIdentical: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,22 +156,24 @@ export const objSourceCatalogEntry = defineObject({
   apiName: "SourceCatalogEntry",
   displayName: "Source Catalog Entry",
   pluralDisplayName: "Source Catalog Entrys",
-  description: "A single entry in the source-catalog.edn file recording CIK, company name, retrieval date, and SHA-256 for a raw fact snapshot.",
-  primaryKeyPropertyApiName: "entryId",
-  titlePropertyApiName: "entryId",
+  description: "A catalog record in raw/source-catalog.edn tracking CIK, entity name, retrieval date, and SHA-256 for each archived companyfacts file.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    entryId: str(),
-    cik: str(),
-    companyName: str(),
-    retrievedAt: ts(),
-    sha256Hash: str(),
+    entityId: str(),
+    cikIdentifier: str(),
+    entityName: str(),
+    retrievalDate: ts(),
+    sha256Digest: str(),
     catalogVersion: int(),
-    snapshotId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -155,23 +181,26 @@ export const objSourceCatalogEntry = defineObject({
 
 export const objIngestionRun = defineObject({
   apiName: "IngestionRun",
-  displayName: "Ingestion Pipeline Run",
-  pluralDisplayName: "Ingestion Pipeline Runs",
-  description: "A single execution of the market-intel ingestion pipeline that writes raw companyfacts snapshots to this archive repository.",
-  primaryKeyPropertyApiName: "runId",
-  titlePropertyApiName: "runId",
+  displayName: "Ingestion Run",
+  pluralDisplayName: "Ingestion Runs",
+  description: "A record of a single execution of the market-intel ingestion pipeline against the SEC EDGAR API.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    runId: str(),
+    entityId: str(),
+    runIdentifier: str(),
     startedAt: ts(),
     completedAt: ts(),
-    cikCount: int(),
+    cikCountProcessed: int(),
     allByteIdentical: bool(),
-    archiveDir: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -179,77 +208,98 @@ export const objIngestionRun = defineObject({
 
 export const objIntegrityCheck = defineObject({
   apiName: "IntegrityCheck",
-  displayName: "Integrity Verification",
-  pluralDisplayName: "Integrity Verifications",
-  description: "A verification record confirming that stored SHA-256 hashes in the source catalog match the actual file contents on disk.",
-  primaryKeyPropertyApiName: "checkId",
-  titlePropertyApiName: "checkId",
+  displayName: "Integrity Check",
+  pluralDisplayName: "Integrity Checks",
+  description: "A verification pass confirming SHA-256 digests in the source catalog match actual file contents on disk.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    checkId: str(),
-    performedAt: ts(),
+    entityId: str(),
+    checkIdentifier: str(),
+    checkedAt: ts(),
     entriesVerified: int(),
-    mismatchesFound: int(),
-    passed: bool(),
-    runId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    entriesPassed: int(),
+    entriesFailed: int(),
+    allPassed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkCikHasSnapshot = defineLink({
-  apiName: "cikHasSnapshot",
-  one: {
-    object: objCompanyFiling,
-    metadata: {
-      apiName: "snapshots",
-      displayName: "snapshots",
-      pluralDisplayName: "snapshots",
-      visibility: "NORMAL",
-    },
+export const objCompanyFiling = defineObject({
+  apiName: "CompanyFiling",
+  displayName: "Company Filing",
+  pluralDisplayName: "Company Filings",
+  description: "A logical record representing a single SEC filing event for a company, linking to the raw fact snapshot and catalog entry.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    cikIdentifier: str(),
+    filingType: str(),
+    filingDate: ts(),
+    entityName: str(),
+    isLatestFiling: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objRawFactSnapshot,
-    metadata: {
-      apiName: "filing",
-      displayName: "filing",
-      pluralDisplayName: "filing",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "cik",
 });
 
-export const linkCikHasCatalogEntry = defineLink({
-  apiName: "cikHasCatalogEntry",
-  one: {
-    object: objCompanyFiling,
-    metadata: {
-      apiName: "catalogEntries",
-      displayName: "catalogEntries",
-      pluralDisplayName: "catalogEntries",
-      visibility: "NORMAL",
-    },
+export const objCaptureSnapshot = defineObject({
+  apiName: "CaptureSnapshot",
+  displayName: "Capture Snapshot",
+  pluralDisplayName: "Capture Snapshots",
+  description: "An action record tracking the capture of a raw JSON snapshot from the SEC EDGAR API during an ingestion run.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    cikIdentifier: str(),
+    capturedAt: ts(),
+    responseStatus: str(),
+    sha256Digest: str(),
+    isReusedResponse: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
+});
+
+export const linkHasRawSnapshot = defineLink({
+  apiName: "hasRawSnapshot",
+  one: {
     object: objSourceCatalogEntry,
     metadata: {
-      apiName: "filing",
-      displayName: "filing",
-      pluralDisplayName: "filing",
+      apiName: "rawSnapshots",
+      displayName: "rawSnapshots",
+      pluralDisplayName: "rawSnapshots",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "cik",
-});
-
-export const linkSnapshotLinkedToCatalogEntry = defineLink({
-  apiName: "snapshotLinkedToCatalogEntry",
-  one: {
+  toMany: {
     object: objRawFactSnapshot,
     metadata: {
       apiName: "catalogEntry",
@@ -258,45 +308,36 @@ export const linkSnapshotLinkedToCatalogEntry = defineLink({
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objSourceCatalogEntry,
-    metadata: {
-      apiName: "snapshots",
-      displayName: "snapshots",
-      pluralDisplayName: "snapshots",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "snapshotId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkRunProducedSnapshots = defineLink({
-  apiName: "runProducedSnapshots",
+export const linkProducedByRun = defineLink({
+  apiName: "producedByRun",
   one: {
-    object: objIngestionRun,
-    metadata: {
-      apiName: "snapshots",
-      displayName: "snapshots",
-      pluralDisplayName: "snapshots",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objRawFactSnapshot,
     metadata: {
-      apiName: "run",
-      displayName: "run",
-      pluralDisplayName: "run",
+      apiName: "ingestionRuns",
+      displayName: "ingestionRuns",
+      pluralDisplayName: "ingestionRuns",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "runId",
+  toMany: {
+    object: objIngestionRun,
+    metadata: {
+      apiName: "rawSnapshot",
+      displayName: "rawSnapshot",
+      pluralDisplayName: "rawSnapshot",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkRunTriggeredIntegrityCheck = defineLink({
-  apiName: "runTriggeredIntegrityCheck",
+export const linkVerifiedByCheck = defineLink({
+  apiName: "verifiedByCheck",
   one: {
-    object: objIngestionRun,
+    object: objSourceCatalogEntry,
     metadata: {
       apiName: "integrityChecks",
       displayName: "integrityChecks",
@@ -307,64 +348,118 @@ export const linkRunTriggeredIntegrityCheck = defineLink({
   toMany: {
     object: objIntegrityCheck,
     metadata: {
-      apiName: "run",
-      displayName: "run",
-      pluralDisplayName: "run",
+      apiName: "catalogEntry",
+      displayName: "catalogEntry",
+      pluralDisplayName: "catalogEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "runId",
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkRelatesToFiling = defineLink({
+  apiName: "relatesToFiling",
+  one: {
+    object: objRawFactSnapshot,
+    metadata: {
+      apiName: "companyFilings",
+      displayName: "companyFilings",
+      pluralDisplayName: "companyFilings",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCompanyFiling,
+    metadata: {
+      apiName: "rawSnapshot",
+      displayName: "rawSnapshot",
+      pluralDisplayName: "rawSnapshot",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkTriggeredCapture = defineLink({
+  apiName: "triggeredCapture",
+  one: {
+    object: objIngestionRun,
+    metadata: {
+      apiName: "captureSnapshots",
+      displayName: "captureSnapshots",
+      pluralDisplayName: "captureSnapshots",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCaptureSnapshot,
+    metadata: {
+      apiName: "ingestionRun",
+      displayName: "ingestionRun",
+      pluralDisplayName: "ingestionRun",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "govSecEdgarArchiveToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "govSecEdgarArchiveGovernedRecords",
+      displayName: "govSecEdgarArchiveGovernedRecords",
+      pluralDisplayName: "govSecEdgarArchiveGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objRawFactSnapshot,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "govSecEdgarArchiveToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "govSecEdgarArchiveDomainItems",
+      displayName: "govSecEdgarArchiveDomainItems",
+      pluralDisplayName: "govSecEdgarArchiveDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objRawFactSnapshot,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionRegisterCompanyFiling = defineCreateObjectAction({
   objectType: objCompanyFiling,
   apiName: "register-company-filing",
   displayName: "Register Company Filing",
-  description: "Register a new SEC-identified company (CIK) into the archive ontology with initial metadata.",
+  description: "Registers a new SEC filing event for a company, linking it to the corresponding raw fact snapshot and source catalog entry.",
   status: "active",
   parameterConfiguration: {
-    cik: reqStr(),
-    companyName: reqStr(),
-    filingCount: reqInt(),
-    lastFilingDate: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionCaptureRawSnapshot = defineCreateObjectAction({
-  objectType: objRawFactSnapshot,
-  apiName: "capture-raw-snapshot",
-  displayName: "Capture Raw Snapshot",
-  description: "Record a new raw companyfacts JSON snapshot with its SHA-256 hash and retrieval metadata.",
-  status: "active",
-  parameterConfiguration: {
-    snapshotId: reqStr(),
-    cik: reqStr(),
-    retrievedAt: reqTs(),
-    sha256Hash: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionUpsertCatalogEntry = defineCreateObjectAction({
-  objectType: objSourceCatalogEntry,
-  apiName: "upsert-catalog-entry",
-  displayName: "Upsert Catalog Entry",
-  description: "Create or update a source-catalog.edn entry, recomputing SHA-256 from the actual file on disk.",
-  status: "active",
-  parameterConfiguration: {
-    entryId: reqStr(),
-    cik: reqStr(),
-    companyName: reqStr(),
-    retrievedAt: reqTs(),
+    entityId: reqStr(),
+    cikIdentifier: reqStr(),
+    filingType: reqStr(),
+    filingDate: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -377,13 +472,13 @@ export const actionRecordIngestionRun = defineCreateObjectAction({
   objectType: objIngestionRun,
   apiName: "record-ingestion-run",
   displayName: "Record Ingestion Run",
-  description: "Log a completed ingestion pipeline execution with timing, CIK count, and byte-identity status.",
+  description: "Creates or updates an ingestion run record capturing pipeline execution metadata including CIK count and byte-identity status.",
   status: "active",
   parameterConfiguration: {
-    runId: reqStr(),
+    entityId: reqStr(),
+    runIdentifier: reqStr(),
     startedAt: reqTs(),
     completedAt: reqTs(),
-    cikCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -396,13 +491,51 @@ export const actionExecuteIntegrityCheck = defineCreateObjectAction({
   objectType: objIntegrityCheck,
   apiName: "execute-integrity-check",
   displayName: "Execute Integrity Check",
-  description: "Run a SHA-256 verification pass across all catalog entries and record the results.",
+  description: "Initiates a SHA-256 verification pass across all source catalog entries against their corresponding files on disk.",
   status: "active",
   parameterConfiguration: {
-    checkId: reqStr(),
-    performedAt: reqTs(),
+    entityId: reqStr(),
+    checkIdentifier: reqStr(),
+    checkedAt: reqTs(),
     entriesVerified: reqInt(),
-    mismatchesFound: reqInt(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionCaptureRawSnapshot = defineCreateObjectAction({
+  objectType: objCaptureSnapshot,
+  apiName: "capture-raw-snapshot",
+  displayName: "Capture Raw Snapshot",
+  description: "Records the capture of a raw JSON response from the SEC EDGAR companyfacts API for a specific CIK.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    cikIdentifier: reqStr(),
+    capturedAt: reqTs(),
+    responseStatus: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionUpsertCatalogEntry = defineCreateObjectAction({
+  objectType: objSourceCatalogEntry,
+  apiName: "upsert-catalog-entry",
+  displayName: "Upsert Catalog Entry",
+  description: "Creates or updates a source catalog entry with the current SHA-256 digest computed from the actual file on disk.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    cikIdentifier: reqStr(),
+    entityName: reqStr(),
+    retrievalDate: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

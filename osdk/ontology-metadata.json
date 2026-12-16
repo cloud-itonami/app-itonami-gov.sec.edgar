@@ -2,30 +2,39 @@
   "actionTypes": {
     "capture-raw-snapshot": {
       "apiName": "capture-raw-snapshot",
-      "description": "Record a new raw companyfacts JSON snapshot with its SHA-256 hash and retrieval metadata.",
+      "description": "Records the capture of a raw JSON response from the SEC EDGAR companyfacts API for a specific CIK.",
       "displayName": "Capture Raw Snapshot",
       "operations": [
         {
-          "objectTypeApiName": "RawFactSnapshot",
+          "objectTypeApiName": "CaptureSnapshot",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "byteSize": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "ByteSize",
-          "required": false,
-          "typeClasses": []
-        },
-        "cik": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Cik",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "capturedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CapturedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "cikIdentifier": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CikIdentifier",
           "required": true,
           "typeClasses": []
         },
@@ -44,6 +53,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -109,49 +127,49 @@
             }
           }
         },
-        "isVerified": {
+        "isReusedResponse": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsVerified",
+          "displayName": "IsReusedResponse",
           "required": false,
           "typeClasses": []
         },
-        "retrievedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "RetrievedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "runId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RunId",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "sha256Hash": {
+        "repositoryAnchorId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Sha256Hash",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "responseStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ResponseStatus",
           "required": true,
           "typeClasses": []
         },
-        "snapshotId": {
+        "sha256Digest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SnapshotId",
-          "required": true,
+          "displayName": "Sha256Digest",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -178,7 +196,7 @@
     },
     "execute-integrity-check": {
       "apiName": "execute-integrity-check",
-      "description": "Run a SHA-256 verification pass across all catalog entries and record the results.",
+      "description": "Initiates a SHA-256 verification pass across all source catalog entries against their corresponding files on disk.",
       "displayName": "Execute Integrity Check",
       "operations": [
         {
@@ -187,12 +205,39 @@
         }
       ],
       "parameters": {
-        "checkId": {
+        "allPassed": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "AllPassed",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CheckId",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "checkIdentifier": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CheckIdentifier",
+          "required": true,
+          "typeClasses": []
+        },
+        "checkedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CheckedAt",
           "required": true,
           "typeClasses": []
         },
@@ -212,6 +257,33 @@
           "description": "",
           "displayName": "EgressPermitted",
           "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "entriesFailed": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "EntriesFailed",
+          "required": false,
+          "typeClasses": []
+        },
+        "entriesPassed": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "EntriesPassed",
+          "required": false,
           "typeClasses": []
         },
         "entriesVerified": {
@@ -285,39 +357,21 @@
             }
           }
         },
-        "mismatchesFound": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "MismatchesFound",
-          "required": true,
-          "typeClasses": []
-        },
-        "passed": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "Passed",
-          "required": false,
-          "typeClasses": []
-        },
-        "performedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "PerformedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "runId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RunId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -345,7 +399,7 @@
     },
     "record-ingestion-run": {
       "apiName": "record-ingestion-run",
-      "description": "Log a completed ingestion pipeline execution with timing, CIK count, and byte-identity status.",
+      "description": "Creates or updates an ingestion run record capturing pipeline execution metadata including CIK count and byte-identity status.",
       "displayName": "Record Ingestion Run",
       "operations": [
         {
@@ -363,22 +417,22 @@
           "required": false,
           "typeClasses": []
         },
-        "archiveDir": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ArchiveDir",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
-        "cikCount": {
+        "cikCountProcessed": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "CikCount",
-          "required": true,
+          "displayName": "CikCountProcessed",
+          "required": false,
           "typeClasses": []
         },
         "completedAt": {
@@ -405,6 +459,15 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
           "required": true,
           "typeClasses": []
         },
@@ -470,12 +533,30 @@
             }
           }
         },
-        "runId": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "RunId",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "runIdentifier": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RunIdentifier",
           "required": true,
           "typeClasses": []
         },
@@ -512,7 +593,7 @@
     },
     "register-company-filing": {
       "apiName": "register-company-filing",
-      "description": "Register a new SEC-identified company (CIK) into the archive ontology with initial metadata.",
+      "description": "Registers a new SEC filing event for a company, linking it to the corresponding raw fact snapshot and source catalog entry.",
       "displayName": "Register Company Filing",
       "operations": [
         {
@@ -521,21 +602,21 @@
         }
       ],
       "parameters": {
-        "cik": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Cik",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
-        "companyName": {
+        "cikIdentifier": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CompanyName",
+          "displayName": "CikIdentifier",
           "required": true,
           "typeClasses": []
         },
@@ -555,6 +636,24 @@
           "description": "",
           "displayName": "EgressPermitted",
           "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityName",
+          "required": false,
           "typeClasses": []
         },
         "executionMode": {
@@ -584,12 +683,21 @@
             }
           }
         },
-        "filingCount": {
+        "filingDate": {
           "dataType": {
-            "type": "integer"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "FilingCount",
+          "displayName": "FilingDate",
+          "required": true,
+          "typeClasses": []
+        },
+        "filingType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "FilingType",
           "required": true,
           "typeClasses": []
         },
@@ -628,22 +736,31 @@
             }
           }
         },
-        "isActive": {
+        "isLatestFiling": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsActive",
+          "displayName": "IsLatestFiling",
           "required": false,
           "typeClasses": []
         },
-        "lastFilingDate": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "LastFilingDate",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -670,7 +787,7 @@
     },
     "upsert-catalog-entry": {
       "apiName": "upsert-catalog-entry",
-      "description": "Create or update a source-catalog.edn entry, recomputing SHA-256 from the actual file on disk.",
+      "description": "Creates or updates a source catalog entry with the current SHA-256 digest computed from the actual file on disk.",
       "displayName": "Upsert Catalog Entry",
       "operations": [
         {
@@ -679,6 +796,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "catalogVersion": {
           "dataType": {
             "type": "integer"
@@ -688,21 +814,12 @@
           "required": false,
           "typeClasses": []
         },
-        "cik": {
+        "cikIdentifier": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Cik",
-          "required": true,
-          "typeClasses": []
-        },
-        "companyName": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "CompanyName",
+          "displayName": "CikIdentifier",
           "required": true,
           "typeClasses": []
         },
@@ -724,12 +841,21 @@
           "required": true,
           "typeClasses": []
         },
-        "entryId": {
+        "entityId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "EntryId",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityName",
           "required": true,
           "typeClasses": []
         },
@@ -795,30 +921,39 @@
             }
           }
         },
-        "retrievedAt": {
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "retrievalDate": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "RetrievedAt",
+          "displayName": "RetrievalDate",
           "required": true,
           "typeClasses": []
         },
-        "sha256Hash": {
+        "sha256Digest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Sha256Hash",
-          "required": false,
-          "typeClasses": []
-        },
-        "snapshotId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SnapshotId",
+          "displayName": "Sha256Digest",
           "required": false,
           "typeClasses": []
         },
@@ -847,117 +982,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-gov.sec.edgar under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
-    "CompanyFiling": {
+    "CaptureSnapshot": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -966,19 +1093,234 @@
       },
       "linkTypes": [
         {
-          "apiName": "snapshots",
-          "cardinality": "MANY",
-          "displayName": "snapshots",
-          "linkTypeRid": "ri.CompanyFiling.cik-has-snapshot.RawFactSnapshot",
-          "objectTypeApiName": "RawFactSnapshot",
+          "apiName": "ingestionRun",
+          "cardinality": "ONE",
+          "displayName": "ingestionRun",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.IngestionRun.triggered-capture.CaptureSnapshot",
+          "objectTypeApiName": "IngestionRun",
           "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "CaptureSnapshot",
+        "datasources": [],
+        "description": "An action record tracking the capture of a raw JSON snapshot from the SEC EDGAR API during an ingestion run.",
+        "displayName": "Capture Snapshot",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
         },
+        "pluralDisplayName": "",
+        "primaryKey": "entityId",
+        "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CaptureSnapshot.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "capturedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CapturedAt",
+            "rid": "ri.CaptureSnapshot.capturedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "cikIdentifier": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CikIdentifier",
+            "rid": "ri.CaptureSnapshot.cikIdentifier",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.CaptureSnapshot.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.CaptureSnapshot.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.CaptureSnapshot.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.CaptureSnapshot.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.CaptureSnapshot.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "isReusedResponse": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsReusedResponse",
+            "rid": "ri.CaptureSnapshot.isReusedResponse",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CaptureSnapshot.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CaptureSnapshot.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "responseStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ResponseStatus",
+            "rid": "ri.CaptureSnapshot.responseStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sha256Digest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Sha256Digest",
+            "rid": "ri.CaptureSnapshot.sha256Digest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.CaptureSnapshot.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.CaptureSnapshot.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.CaptureSnapshot",
+        "status": "ACTIVE",
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "CompanyFiling": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
         {
-          "apiName": "catalogEntries",
-          "cardinality": "MANY",
-          "displayName": "catalogEntries",
-          "linkTypeRid": "ri.CompanyFiling.cik-has-catalog-entry.SourceCatalogEntry",
-          "objectTypeApiName": "SourceCatalogEntry",
+          "apiName": "rawSnapshot",
+          "cardinality": "ONE",
+          "displayName": "rawSnapshot",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.RawFactSnapshot.relates-to-filing.CompanyFiling",
+          "objectTypeApiName": "RawFactSnapshot",
           "status": "ACTIVE"
         }
       ],
@@ -986,34 +1328,34 @@
         "aliases": [],
         "apiName": "CompanyFiling",
         "datasources": [],
-        "description": "A US-registered company identified by its SEC Central Index Key (CIK), representing the subject of EDGAR filings.",
-        "displayName": "SEC Filing Entity",
+        "description": "A logical record representing a single SEC filing event for a company, linking to the raw fact snapshot and catalog entry.",
+        "displayName": "Company Filing",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "cik",
+        "primaryKey": "entityId",
         "properties": {
-          "cik": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Cik",
-            "rid": "ri.CompanyFiling.cik",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CompanyFiling.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "companyName": {
+          "cikIdentifier": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CompanyName",
-            "rid": "ri.CompanyFiling.companyName",
+            "displayName": "CikIdentifier",
+            "rid": "ri.CompanyFiling.cikIdentifier",
             "status": {
               "type": "active"
             },
@@ -1044,6 +1386,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.CompanyFiling.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityName",
+            "rid": "ri.CompanyFiling.entityName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1056,12 +1422,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "filingCount": {
+          "filingDate": {
             "dataType": {
-              "type": "integer"
+              "type": "timestamp"
             },
-            "displayName": "FilingCount",
-            "rid": "ri.CompanyFiling.filingCount",
+            "displayName": "FilingDate",
+            "rid": "ri.CompanyFiling.filingDate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "filingType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "FilingType",
+            "rid": "ri.CompanyFiling.filingType",
             "status": {
               "type": "active"
             },
@@ -1080,24 +1458,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
+          "isLatestFiling": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsActive",
-            "rid": "ri.CompanyFiling.isActive",
+            "displayName": "IsLatestFiling",
+            "rid": "ri.CompanyFiling.isLatestFiling",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastFilingDate": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "LastFilingDate",
-            "rid": "ri.CompanyFiling.lastFilingDate",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CompanyFiling.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CompanyFiling.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1131,14 +1521,14 @@
         },
         "rid": "ri.CompanyFiling",
         "status": "ACTIVE",
-        "titleProperty": "cik"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "IngestionRun": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1147,19 +1537,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "snapshots",
-          "cardinality": "MANY",
-          "displayName": "snapshots",
-          "linkTypeRid": "ri.IngestionRun.run-produced-snapshots.RawFactSnapshot",
+          "apiName": "rawSnapshot",
+          "cardinality": "ONE",
+          "displayName": "rawSnapshot",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.RawFactSnapshot.produced-by-run.IngestionRun",
           "objectTypeApiName": "RawFactSnapshot",
           "status": "ACTIVE"
         },
         {
-          "apiName": "integrityChecks",
+          "apiName": "captureSnapshots",
           "cardinality": "MANY",
-          "displayName": "integrityChecks",
-          "linkTypeRid": "ri.IngestionRun.run-triggered-integrity-check.IntegrityCheck",
-          "objectTypeApiName": "IntegrityCheck",
+          "displayName": "captureSnapshots",
+          "linkTypeRid": "ri.IngestionRun.triggered-capture.CaptureSnapshot",
+          "objectTypeApiName": "CaptureSnapshot",
           "status": "ACTIVE"
         }
       ],
@@ -1167,15 +1558,15 @@
         "aliases": [],
         "apiName": "IngestionRun",
         "datasources": [],
-        "description": "A single execution of the market-intel ingestion pipeline that writes raw companyfacts snapshots to this archive repository.",
-        "displayName": "Ingestion Pipeline Run",
+        "description": "A record of a single execution of the market-intel ingestion pipeline against the SEC EDGAR API.",
+        "displayName": "Ingestion Run",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "runId",
+        "primaryKey": "entityId",
         "properties": {
           "allByteIdentical": {
             "dataType": {
@@ -1189,24 +1580,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "archiveDir": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ArchiveDir",
-            "rid": "ri.IngestionRun.archiveDir",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.IngestionRun.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "cikCount": {
+          "cikCountProcessed": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "CikCount",
-            "rid": "ri.IngestionRun.cikCount",
+            "displayName": "CikCountProcessed",
+            "rid": "ri.IngestionRun.cikCountProcessed",
             "status": {
               "type": "active"
             },
@@ -1249,6 +1640,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.IngestionRun.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1273,12 +1676,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "runId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RunId",
-            "rid": "ri.IngestionRun.runId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.IngestionRun.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.IngestionRun.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "runIdentifier": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RunIdentifier",
+            "rid": "ri.IngestionRun.runIdentifier",
             "status": {
               "type": "active"
             },
@@ -1324,14 +1751,14 @@
         },
         "rid": "ri.IngestionRun",
         "status": "ACTIVE",
-        "titleProperty": "runId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "IntegrityCheck": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1340,12 +1767,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "run",
+          "apiName": "catalogEntry",
           "cardinality": "ONE",
-          "displayName": "run",
-          "foreignKeyPropertyApiName": "runId",
-          "linkTypeRid": "ri.IngestionRun.run-triggered-integrity-check.IntegrityCheck",
-          "objectTypeApiName": "IngestionRun",
+          "displayName": "catalogEntry",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SourceCatalogEntry.verified-by-check.IntegrityCheck",
+          "objectTypeApiName": "SourceCatalogEntry",
           "status": "ACTIVE"
         }
       ],
@@ -1353,22 +1780,58 @@
         "aliases": [],
         "apiName": "IntegrityCheck",
         "datasources": [],
-        "description": "A verification record confirming that stored SHA-256 hashes in the source catalog match the actual file contents on disk.",
-        "displayName": "Integrity Verification",
+        "description": "A verification pass confirming SHA-256 digests in the source catalog match actual file contents on disk.",
+        "displayName": "Integrity Check",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "checkId",
+        "primaryKey": "entityId",
         "properties": {
-          "checkId": {
+          "allPassed": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "AllPassed",
+            "rid": "ri.IntegrityCheck.allPassed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CheckId",
-            "rid": "ri.IntegrityCheck.checkId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.IntegrityCheck.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "checkIdentifier": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CheckIdentifier",
+            "rid": "ri.IntegrityCheck.checkIdentifier",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "checkedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CheckedAt",
+            "rid": "ri.IntegrityCheck.checkedAt",
             "status": {
               "type": "active"
             },
@@ -1393,6 +1856,42 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.IntegrityCheck.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.IntegrityCheck.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entriesFailed": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "EntriesFailed",
+            "rid": "ri.IntegrityCheck.entriesFailed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entriesPassed": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "EntriesPassed",
+            "rid": "ri.IntegrityCheck.entriesPassed",
             "status": {
               "type": "active"
             },
@@ -1435,48 +1934,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "mismatchesFound": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "MismatchesFound",
-            "rid": "ri.IntegrityCheck.mismatchesFound",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "passed": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "Passed",
-            "rid": "ri.IntegrityCheck.passed",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "performedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "PerformedAt",
-            "rid": "ri.IntegrityCheck.performedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "runId": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RunId",
-            "rid": "ri.IntegrityCheck.runId",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.IntegrityCheck.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.IntegrityCheck.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1510,14 +1985,14 @@
         },
         "rid": "ri.IntegrityCheck",
         "status": "ACTIVE",
-        "titleProperty": "checkId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "RawFactSnapshot": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1526,29 +2001,46 @@
       },
       "linkTypes": [
         {
-          "apiName": "filing",
-          "cardinality": "ONE",
-          "displayName": "filing",
-          "foreignKeyPropertyApiName": "cik",
-          "linkTypeRid": "ri.CompanyFiling.cik-has-snapshot.RawFactSnapshot",
-          "objectTypeApiName": "CompanyFiling",
-          "status": "ACTIVE"
-        },
-        {
           "apiName": "catalogEntry",
-          "cardinality": "MANY",
+          "cardinality": "ONE",
           "displayName": "catalogEntry",
-          "linkTypeRid": "ri.RawFactSnapshot.snapshot-linked-to-catalog-entry.SourceCatalogEntry",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SourceCatalogEntry.has-raw-snapshot.RawFactSnapshot",
           "objectTypeApiName": "SourceCatalogEntry",
           "status": "ACTIVE"
         },
         {
-          "apiName": "run",
-          "cardinality": "ONE",
-          "displayName": "run",
-          "foreignKeyPropertyApiName": "runId",
-          "linkTypeRid": "ri.IngestionRun.run-produced-snapshots.RawFactSnapshot",
+          "apiName": "ingestionRuns",
+          "cardinality": "MANY",
+          "displayName": "ingestionRuns",
+          "linkTypeRid": "ri.RawFactSnapshot.produced-by-run.IngestionRun",
           "objectTypeApiName": "IngestionRun",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "companyFilings",
+          "cardinality": "MANY",
+          "displayName": "companyFilings",
+          "linkTypeRid": "ri.RawFactSnapshot.relates-to-filing.CompanyFiling",
+          "objectTypeApiName": "CompanyFiling",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.gov-sec-edgar-archive-to-repository-anchor.RawFactSnapshot",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.gov-sec-edgar-archive-to-canonical-parent.RawFactSnapshot",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1556,34 +2048,46 @@
         "aliases": [],
         "apiName": "RawFactSnapshot",
         "datasources": [],
-        "description": "An immutable JSON snapshot of SEC EDGAR companyfacts API response for a single CIK, stored verbatim without transformation.",
-        "displayName": "Raw Company Facts Snapshot",
+        "description": "An immutable byte-for-byte preservation of a SEC EDGAR companyfacts API response for a single CIK.",
+        "displayName": "Raw Fact Snapshot",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "snapshotId",
+        "primaryKey": "entityId",
         "properties": {
-          "byteSize": {
+          "byteLength": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "ByteSize",
-            "rid": "ri.RawFactSnapshot.byteSize",
+            "displayName": "ByteLength",
+            "rid": "ri.RawFactSnapshot.byteLength",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "cik": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Cik",
-            "rid": "ri.RawFactSnapshot.cik",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RawFactSnapshot.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "cikIdentifier": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CikIdentifier",
+            "rid": "ri.RawFactSnapshot.cikIdentifier",
             "status": {
               "type": "active"
             },
@@ -1614,6 +2118,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "entityId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityId",
+            "rid": "ri.RawFactSnapshot.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityName",
+            "rid": "ri.RawFactSnapshot.entityName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1638,60 +2166,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isVerified": {
+          "isByteIdentical": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsVerified",
-            "rid": "ri.RawFactSnapshot.isVerified",
+            "displayName": "IsByteIdentical",
+            "rid": "ri.RawFactSnapshot.isByteIdentical",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "retrievedAt": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RawFactSnapshot.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RawFactSnapshot.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sha256Digest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Sha256Digest",
+            "rid": "ri.RawFactSnapshot.sha256Digest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "snapshotTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "RetrievedAt",
-            "rid": "ri.RawFactSnapshot.retrievedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "runId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "RunId",
-            "rid": "ri.RawFactSnapshot.runId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "sha256Hash": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "Sha256Hash",
-            "rid": "ri.RawFactSnapshot.sha256Hash",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "snapshotId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "SnapshotId",
-            "rid": "ri.RawFactSnapshot.snapshotId",
+            "displayName": "SnapshotTimestamp",
+            "rid": "ri.RawFactSnapshot.snapshotTimestamp",
             "status": {
               "type": "active"
             },
@@ -1725,14 +2253,14 @@
         },
         "rid": "ri.RawFactSnapshot",
         "status": "ACTIVE",
-        "titleProperty": "snapshotId"
+        "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
     },
     "SourceCatalogEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1741,21 +2269,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "filing",
-          "cardinality": "ONE",
-          "displayName": "filing",
-          "foreignKeyPropertyApiName": "cik",
-          "linkTypeRid": "ri.CompanyFiling.cik-has-catalog-entry.SourceCatalogEntry",
-          "objectTypeApiName": "CompanyFiling",
+          "apiName": "rawSnapshots",
+          "cardinality": "MANY",
+          "displayName": "rawSnapshots",
+          "linkTypeRid": "ri.SourceCatalogEntry.has-raw-snapshot.RawFactSnapshot",
+          "objectTypeApiName": "RawFactSnapshot",
           "status": "ACTIVE"
         },
         {
-          "apiName": "snapshots",
-          "cardinality": "ONE",
-          "displayName": "snapshots",
-          "foreignKeyPropertyApiName": "snapshotId",
-          "linkTypeRid": "ri.RawFactSnapshot.snapshot-linked-to-catalog-entry.SourceCatalogEntry",
-          "objectTypeApiName": "RawFactSnapshot",
+          "apiName": "integrityChecks",
+          "cardinality": "MANY",
+          "displayName": "integrityChecks",
+          "linkTypeRid": "ri.SourceCatalogEntry.verified-by-check.IntegrityCheck",
+          "objectTypeApiName": "IntegrityCheck",
           "status": "ACTIVE"
         }
       ],
@@ -1763,7 +2289,7 @@
         "aliases": [],
         "apiName": "SourceCatalogEntry",
         "datasources": [],
-        "description": "A single entry in the source-catalog.edn file recording CIK, company name, retrieval date, and SHA-256 for a raw fact snapshot.",
+        "description": "A catalog record in raw/source-catalog.edn tracking CIK, entity name, retrieval date, and SHA-256 for each archived companyfacts file.",
         "displayName": "Source Catalog Entry",
         "icon": {
           "color": "#2D72D2",
@@ -1771,8 +2297,20 @@
           "type": "blueprint"
         },
         "pluralDisplayName": "",
-        "primaryKey": "entryId",
+        "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SourceCatalogEntry.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "catalogVersion": {
             "dataType": {
               "type": "integer"
@@ -1785,24 +2323,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "cik": {
+          "cikIdentifier": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Cik",
-            "rid": "ri.SourceCatalogEntry.cik",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "companyName": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "CompanyName",
-            "rid": "ri.SourceCatalogEntry.companyName",
+            "displayName": "CikIdentifier",
+            "rid": "ri.SourceCatalogEntry.cikIdentifier",
             "status": {
               "type": "active"
             },
@@ -1833,12 +2359,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entryId": {
+          "entityId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EntryId",
-            "rid": "ri.SourceCatalogEntry.entryId",
+            "displayName": "EntityId",
+            "rid": "ri.SourceCatalogEntry.entityId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "entityName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "EntityName",
+            "rid": "ri.SourceCatalogEntry.entityName",
             "status": {
               "type": "active"
             },
@@ -1869,36 +2407,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "retrievedAt": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SourceCatalogEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SourceCatalogEntry.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "retrievalDate": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "RetrievedAt",
-            "rid": "ri.SourceCatalogEntry.retrievedAt",
+            "displayName": "RetrievalDate",
+            "rid": "ri.SourceCatalogEntry.retrievalDate",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sha256Hash": {
+          "sha256Digest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Sha256Hash",
-            "rid": "ri.SourceCatalogEntry.sha256Hash",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "snapshotId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "SnapshotId",
-            "rid": "ri.SourceCatalogEntry.snapshotId",
+            "displayName": "Sha256Digest",
+            "rid": "ri.SourceCatalogEntry.sha256Digest",
             "status": {
               "type": "active"
             },
@@ -1932,57 +2482,179 @@
         },
         "rid": "ri.SourceCatalogEntry",
         "status": "ACTIVE",
-        "titleProperty": "entryId"
+        "titleProperty": "entityId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "govSecEdgarArchiveGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "govSecEdgarArchiveGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.gov-sec-edgar-archive-to-repository-anchor.RawFactSnapshot",
+          "objectTypeApiName": "RawFactSnapshot",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "govSecEdgarArchiveDomainItems",
+          "cardinality": "MANY",
+          "displayName": "govSecEdgarArchiveDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.gov-sec-edgar-archive-to-canonical-parent.RawFactSnapshot",
+          "objectTypeApiName": "RawFactSnapshot",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
       },
       "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiGovSecEdgar",
-    "description": "Ontology for preserving raw SEC EDGAR XBRL companyfacts JSON snapshots and their source catalog metadata, enabling integrity verification and downstream market-intel ingestion.",
+    "description": "Ontology for preserving raw SEC EDGAR XBRL companyfacts JSON snapshots, source catalog entries, ingestion runs, integrity checks, and company filing records within the cloud-itonami DataLad dataset.",
     "displayName": "SEC EDGAR Company Facts Archive",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-gov-sec-edgar-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

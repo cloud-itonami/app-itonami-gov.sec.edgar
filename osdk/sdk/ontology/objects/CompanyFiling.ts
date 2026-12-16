@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { RawFactSnapshot } from './RawFactSnapshot.js';
-import type { SourceCatalogEntry } from './SourceCatalogEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,36 +17,39 @@ import type {
 
 export namespace CompanyFiling {
   export type PropertyKeys =
-    | 'cik'
-    | 'companyName'
+    | 'canonicalTargetId'
+    | 'cikIdentifier'
     | 'createdAt'
     | 'egressPermitted'
+    | 'entityId'
+    | 'entityName'
     | 'executionMode'
-    | 'filingCount'
+    | 'filingDate'
+    | 'filingType'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lastFilingDate'
+    | 'isLatestFiling'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly catalogEntries: SourceCatalogEntry.ObjectSet;
-    readonly snapshots: RawFactSnapshot.ObjectSet;
+    readonly rawSnapshot: $SingleLinkAccessor<RawFactSnapshot>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Cik'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly cik: $PropType['string'];
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CompanyName'
+     *   display name: 'CikIdentifier'
      */
-    readonly companyName: $PropType['string'] | undefined;
+    readonly cikIdentifier: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -63,15 +65,33 @@ export namespace CompanyFiling {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityName'
+     */
+    readonly entityName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'FilingCount'
+     *   display name: 'FilingDate'
      */
-    readonly filingCount: $PropType['integer'] | undefined;
+    readonly filingDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'FilingType'
+     */
+    readonly filingType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -81,15 +101,21 @@ export namespace CompanyFiling {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'IsLatestFiling'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly isLatestFiling: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastFilingDate'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastFilingDate: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -123,17 +149,17 @@ export interface CompanyFiling extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'CompanyFiling';
-  primaryKeyApiName: 'cik';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: CompanyFiling.ObjectSet;
     props: CompanyFiling.Props;
     linksType: CompanyFiling.Links;
     strictProps: CompanyFiling.StrictProps;
-    requiredProps: 'cik';
+    requiredProps: 'entityId';
     apiName: 'CompanyFiling';
-    description: 'A US-registered company identified by its SEC Central Index Key (CIK), representing the subject of EDGAR filings.';
-    displayName: 'SEC Filing Entity';
+    description: 'A logical record representing a single SEC filing event for a company, linking to the raw fact snapshot and catalog entry.';
+    displayName: 'Company Filing';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -141,31 +167,30 @@ export interface CompanyFiling extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      catalogEntries: $ObjectMetadata.Link<SourceCatalogEntry, true>;
-      snapshots: $ObjectMetadata.Link<RawFactSnapshot, true>;
+      rawSnapshot: $ObjectMetadata.Link<RawFactSnapshot, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'cik';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'Cik'
+       *   display name: 'CanonicalTargetId'
        */
-      cik: $PropertyDef<'string', 'non-nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CompanyName'
+       *   display name: 'CikIdentifier'
        */
-      companyName: $PropertyDef<'string', 'nullable', 'single'>;
+      cikIdentifier: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -181,15 +206,33 @@ export interface CompanyFiling extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityName'
+       */
+      entityName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'FilingCount'
+       *   display name: 'FilingDate'
        */
-      filingCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      filingDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'FilingType'
+       */
+      filingType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,15 +242,21 @@ export interface CompanyFiling extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'IsLatestFiling'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isLatestFiling: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastFilingDate'
+       *   display name: 'OntologyVerificationState'
        */
-      lastFilingDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -223,7 +272,7 @@ export interface CompanyFiling extends $ObjectTypeDefinition {
     };
     rid: 'ri.CompanyFiling';
     status: 'ACTIVE';
-    titleProperty: 'cik';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -233,7 +282,7 @@ export const CompanyFiling = {
   type: 'object',
   apiName: 'CompanyFiling',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'cik',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.CompanyFiling',

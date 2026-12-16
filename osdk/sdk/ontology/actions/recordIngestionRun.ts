@@ -17,16 +17,16 @@ export namespace recordIngestionRun {
       nullable: true;
       type: 'boolean';
     };
-    archiveDir: {
-      displayName: 'ArchiveDir';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    cikCount: {
-      displayName: 'CikCount';
+    cikCountProcessed: {
+      displayName: 'CikCountProcessed';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'integer';
     };
     completedAt: {
@@ -47,6 +47,12 @@ export namespace recordIngestionRun {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -59,8 +65,20 @@ export namespace recordIngestionRun {
       nullable: false;
       type: 'string';
     };
-    runId: {
-      displayName: 'RunId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    runIdentifier: {
+      displayName: 'RunIdentifier';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -86,14 +104,14 @@ export namespace recordIngestionRun {
   };
 
   /**
-   * Log a completed ingestion pipeline execution with timing, CIK count, and byte-identity status.
+   * Creates or updates an ingestion run record capturing pipeline execution metadata including CIK count and byte-identity status.
    */
   export interface Params {
     readonly allByteIdentical?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly archiveDir?: ActionParam.PrimitiveType<'string'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly cikCount: ActionParam.PrimitiveType<'integer'>;
+    readonly cikCountProcessed?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly completedAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,11 +119,17 @@ export namespace recordIngestionRun {
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly runId: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly runIdentifier: ActionParam.PrimitiveType<'string'>;
 
     readonly startedAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -117,7 +141,7 @@ export namespace recordIngestionRun {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Log a completed ingestion pipeline execution with timing, CIK count, and byte-identity status.
+     * Creates or updates an ingestion run record capturing pipeline execution metadata including CIK count and byte-identity status.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordIngestionRun.Params,
@@ -132,21 +156,24 @@ export namespace recordIngestionRun {
 }
 
 /**
- * Log a completed ingestion pipeline execution with timing, CIK count, and byte-identity status.
+ * Creates or updates an ingestion run record capturing pipeline execution metadata including CIK count and byte-identity status.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"boolean">} [allByteIdentical]
- * @param {ActionParam.PrimitiveType<"string">} [archiveDir]
- * @param {ActionParam.PrimitiveType<"integer">} cikCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"integer">} [cikCountProcessed]
  * @param {ActionParam.PrimitiveType<"timestamp">} completedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} runId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} runIdentifier
  * @param {ActionParam.PrimitiveType<"timestamp">} startedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -154,7 +181,7 @@ export namespace recordIngestionRun {
 export interface recordIngestionRun extends ActionDefinition<recordIngestionRun.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordIngestionRun';
-    description: 'Log a completed ingestion pipeline execution with timing, CIK count, and byte-identity status.';
+    description: 'Creates or updates an ingestion run record capturing pipeline execution metadata including CIK count and byte-identity status.';
     displayName: 'Record Ingestion Run';
     modifiedEntities: {
       IngestionRun: {
